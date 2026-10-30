@@ -173,6 +173,16 @@ async function initH5P() {
         new H5P.fsImplementations.JsonStorage(configPath)
     ).load();
 
+    // @lumieducation/h5p-server 10.0.4 hardcodes core API 1.27, and upstream has not
+    // released the 1.28 bump yet. Content exported from other platforms (e.g. lehrer-online)
+    // ships libraries that declare coreApi 1.28 (H5P.Components, H5P.Question 1.5.53, ...),
+    // so the package validator rejects the whole upload with api-version-unsupported. The
+    // libraries run fine on the 1.27 core files in h5p/core: their 1.28 theme styles are
+    // gated behind the .h5p-theme class, which no content type we ship sets. Keeping the
+    // version here, not in config.json, because H5PConfig.load() does not read it from there.
+    config.coreApiVersion = { major: 1, minor: 28 };
+    config.h5pVersion = '1.28.0';
+
     // Set base URL for content
     config.baseUrl = H5P_BASE_URL;
 
