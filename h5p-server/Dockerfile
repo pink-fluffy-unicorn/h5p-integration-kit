@@ -15,7 +15,10 @@ LABEL license="GPL-3.0-or-later"
 # built (typically libssl3/libcrypto3). Without this step every vulnerability scan
 # of the image reports the OpenSSL CVEs of the day. Docker caches this layer, so a
 # deployment build has to run with --pull --no-cache to actually get new fixes.
-RUN apk upgrade --no-cache
+# The minimum versions guard against a build that misses them anyway (cached layer,
+# lagging mirror): it fails instead of shipping the package the scan flagged.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache 'zlib>=1.4-r0'
 
 # Create app directory
 WORKDIR /app
