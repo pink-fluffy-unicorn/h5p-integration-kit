@@ -18,7 +18,7 @@ LABEL license="GPL-3.0-or-later"
 # The minimum versions guard against a build that misses them anyway (cached layer,
 # lagging mirror): it fails instead of shipping the package the scan flagged.
 RUN apk upgrade --no-cache \
-    && apk add --no-cache 'zlib>=1.4-r0'
+    && apk add --no-cache 'zlib>=1.4-r0' 'libssl3>=3.5.9-r1' 'libcrypto3>=3.5.9-r1'
 
 # Create app directory
 WORKDIR /app

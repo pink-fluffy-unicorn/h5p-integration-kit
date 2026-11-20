@@ -63,7 +63,7 @@ What keeps the image clean:
   published after the base image was built are included. Docker caches that layer,
   so build deployments with `--pull --no-cache`, otherwise the fixes of the day are
   not picked up. Alpine packages a scan flagged get a minimum version in the same
-  `RUN` (`zlib>=1.4-r0`), so a build that still misses the fix fails instead of
+  `RUN` (see the Dockerfile), so a build that still misses the fix fails instead of
   producing a flagged image
 - `npm ci` must report "found 0 vulnerabilities" during the build
 - npm, npx and corepack are removed from the runtime image. Their bundled
