@@ -3,8 +3,12 @@
 # This is a standalone file, not an override - run it explicitly:
 #
 #   cp .env.example .env      # and set H5P_BASE_URL to the public URL
-#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml build --pull --no-cache
+#   docker compose -f docker-compose.prod.yml up -d
 #   docker compose -f docker-compose.prod.yml logs -f h5p-bootstrap
+#
+# Build without the cache: `up --build` reuses the cached `apk upgrade` layer and misses
+# the Alpine security fixes published since the last build.
 #
 # Both files use the same compose project, so they replace each other rather than
 # running side by side - which is what you want, two servers on the same data

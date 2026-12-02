@@ -284,13 +284,19 @@ and `hostname`, runs as `1001:1001` (the `h5p` user of the image) and requires
 ```bash
 cp .env.example .env                    # set H5P_BASE_URL
 chown -R 1001:1001 h5p-server/h5p       # the mount has to belong to the container user
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml build --pull --no-cache
+docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml logs -f h5p-bootstrap
 ```
 
+Build in a separate step and without the cache. `up --build` reuses the cached
+`apk upgrade` layer of the image, so the Alpine security fixes published since the last
+build would be missing, and `up` has no `--no-cache`. See "Security Scanning" in
+[h5p-server/README.md](h5p-server/README.md).
+
 To avoid passing `-f` on every command, uncomment `COMPOSE_FILE=docker-compose.prod.yml`
 in the `.env` of that host. Docker Compose then uses the deployment file for every
-`docker compose` call in this directory - `up`, `down`, `logs`, `config` alike - so the commands above shorten to `docker compose up -d --build`. Keep the line commented out on development machines.
+`docker compose` call in this directory - `up`, `down`, `logs`, `config` alike - so the commands above shorten to `docker compose build --pull --no-cache` and `docker compose up -d`. Keep the line commented out on development machines.
 
 The `h5p-bootstrap` job is part of it and **must** run on a deployment as well: a fresh data directory has an empty library store and the H5P server never fetches missing libraries by itself, so the first content would fail with `install-missing-libraries`. The job is idempotent - already installed content types are skipped - and it exits non-zero if a download failed, so check its log after every deployment.
 

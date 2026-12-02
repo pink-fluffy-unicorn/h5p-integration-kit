@@ -38,8 +38,11 @@ Both compose files run `h5p-server` **and** the one-shot `h5p-bootstrap` job tha
 `docker-compose.prod.yml` is standalone, not an override:
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml build --pull --no-cache
+docker compose -f docker-compose.prod.yml up -d
 ```
+
+Deployments build without the cache. `up --build` reuses the cached `apk upgrade` layer, so the Alpine fixes published since the last build are missing and show up in the admins' Trivy report.
 
 Deployment hosts set `COMPOSE_FILE=docker-compose.prod.yml` in their `.env`, so `-f` can be omitted there. If a `.env` with that line is present, plain `docker compose` commands act on the deployment stack, not on the development one.
 
